@@ -388,3 +388,11 @@ When opening a QOI image with an sRGB colorspace, ``colorspace`` is now set to
 ``"sRGB"`` in :py:attr:`~PIL.Image.Image.info`. When saving a QOI image without
 specifying a colorspace, the colorspace of the original QOI image will now be
 preserved, instead of always being written as all channels being linear.
+
+Histogram of constant I, I;16 and F images
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+:py:meth:`.Image.histogram` now counts the pixels of a constant ``I``,
+``I;16`` or ``F`` image in the first bin. Previously, when the minimum and
+maximum pixel values were equal, an empty histogram was returned, so
+:py:class:`.ImageStat.Stat` reported a count and mean of 0 for such images.

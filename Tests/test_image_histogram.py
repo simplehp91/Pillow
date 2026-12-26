@@ -38,6 +38,16 @@ def test_histogram_zero_size() -> None:
     assert Image.new("I", (0, 0)).histogram() == [0] * 256
 
 
+@pytest.mark.parametrize(
+    "mode, value", (("I", 5), ("I;16", 300), ("I;16B", 300), ("F", 5.0))
+)
+def test_histogram_constant(mode: str, value: float) -> None:
+    # A constant image has equal extrema, but its pixels should still be counted
+    im = Image.new(mode, (10, 10), value)
+
+    assert im.histogram() == [100] + [0] * 255
+
+
 def test_histogram_masked() -> None:
     mask = Image.new("1", (128, 128), 0)
     crop_box = (0, 0, 128, 64)

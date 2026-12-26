@@ -147,19 +147,20 @@ ImagingGetHistogram(Imaging im, Imaging imMask, void *minmax) {
                 UINT16 i16min, i16max;
                 memcpy(&i16min, minmax, sizeof(i16min));
                 memcpy(&i16max, ((char *)minmax) + sizeof(i16min), sizeof(i16max));
-                if (i16min >= i16max) {
+                if (i16min > i16max) {
                     return h;
                 }
                 ImagingSectionEnter(&cookie);
                 MUTEX_LOCK(&im->mutex);
-                scale = 255.0F / (i16max - i16min);
+                scale = i16min == i16max ? 0 : 255.0F / (i16max - i16min);
                 int bigendian = isImageI16BigEndian(im);
                 for (int y = 0; y < ysize; y++) {
                     UINT8 *restrict in = im->image8[y];
                     for (int x = 0; x < xsize; x++, in += 2) {
                         UINT16 pixel = bigendian ? ((UINT16)in[0] << 8) + in[1]
                                                  : in[0] + ((UINT16)in[1] << 8);
-                        int i = (pixel - i16min) * scale;
+                        int i = i16min == i16max ? (pixel == i16min ? 0 : -1)
+                                           : (pixel - i16min) * scale;
                         if (i >= 0 && i < 256) {
                             histogram[i]++;
                         }
@@ -224,17 +225,20 @@ ImagingGetHistogram(Imaging im, Imaging imMask, void *minmax) {
                     INT32 imin, imax;
                     memcpy(&imin, minmax, sizeof(imin));
                     memcpy(&imax, ((char *)minmax) + sizeof(imin), sizeof(imax));
-                    if (imin >= imax) {
+                    if (imin > imax) {
                         break;
                     }
                     ImagingSectionEnter(&cookie);
                     MUTEX_LOCK(&im->mutex);
                     // Use 64-bit integers, as the differences may not fit in 32 bits
-                    scale = 255.0F / ((int64_t)imax - imin);
+                    scale = imin == imax ? 0 : 255.0F / ((int64_t)imax - imin);
                     for (int y = 0; y < ysize; y++) {
                         INT32 *restrict in = im->image32[y];
                         for (int x = 0; x < xsize; x++) {
-                            int i = (int)(((int64_t)(*in++) - imin) * scale);
+                            INT32 pixel = *in++;
+                            int i = imin == imax
+                                        ? (pixel == imin ? 0 : -1)
+                                        : (int)(((int64_t)pixel - imin) * scale);
                             if (i >= 0 && i < 256) {
                                 histogram[i]++;
                             }
@@ -252,16 +256,18 @@ ImagingGetHistogram(Imaging im, Imaging imMask, void *minmax) {
                     FLOAT32 fmin, fmax;
                     memcpy(&fmin, minmax, sizeof(fmin));
                     memcpy(&fmax, ((char *)minmax) + sizeof(fmin), sizeof(fmax));
-                    if (fmin >= fmax) {
+                    if (fmin > fmax) {
                         break;
                     }
                     ImagingSectionEnter(&cookie);
                     MUTEX_LOCK(&im->mutex);
-                    scale = 255.0F / (fmax - fmin);
+                    scale = fmin == fmax ? 0 : 255.0F / (fmax - fmin);
                     for (int y = 0; y < ysize; y++) {
                         FLOAT32 *restrict in = (FLOAT32 *)im->image32[y];
                         for (int x = 0; x < xsize; x++) {
-                            int i = (int)(((*in++) - fmin) * scale);
+                            FLOAT32 pixel = *in++;
+                            int i = fmin == fmax ? (pixel == fmin ? 0 : -1)
+                                                 : (int)((pixel - fmin) * scale);
                             if (i >= 0 && i < 256) {
                                 histogram[i]++;
                             }
