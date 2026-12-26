@@ -221,6 +221,9 @@ def _save_all(im: Image.Image, fp: IO[bytes], filename: str | bytes) -> None:
                 background = (background, background, background, 255)
 
     duration = im.encoderinfo.get("duration")
+    if isinstance(duration, (list, tuple)) and len(duration) < total:
+        msg = "duration list must contain a value for each frame"
+        raise ValueError(msg)
     loop = im.encoderinfo.get("loop", im.info.get("loop", 0))
     minimize_size = im.encoderinfo.get("minimize_size", False)
     kmin = im.encoderinfo.get("kmin", None)

@@ -670,6 +670,26 @@ def test_apng_save_large_duration(tmp_path: Path) -> None:
         assert reloaded.info["duration"] == 32768000
 
 
+def test_apng_frame_option_list_too_short(tmp_path: Path) -> None:
+    test_file = tmp_path / "temp.png"
+    frames = [
+        Image.new("RGBA", (10, 10), (255, 0, 0, 255)),
+        Image.new("RGBA", (10, 10), (0, 255, 0, 255)),
+        Image.new("RGBA", (10, 10), (0, 0, 255, 255)),
+    ]
+
+    for option in ("duration", "disposal", "blend"):
+        with pytest.raises(
+            ValueError, match=f"{option} list must contain a value for each frame"
+        ):
+            frames[0].save(
+                test_file,
+                save_all=True,
+                append_images=frames[1:],
+                **{option: [100] if option == "duration" else [0]},
+            )
+
+
 def test_apng_save_disposal(tmp_path: Path) -> None:
     test_file = tmp_path / "temp.png"
     size = (128, 64)

@@ -388,3 +388,11 @@ When opening a QOI image with an sRGB colorspace, ``colorspace`` is now set to
 ``"sRGB"`` in :py:attr:`~PIL.Image.Image.info`. When saving a QOI image without
 specifying a colorspace, the colorspace of the original QOI image will now be
 preserved, instead of always being written as all channels being linear.
+
+Animated image frame options
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When saving an animated GIF, PNG or WebP image, a ``duration`` list that is
+shorter than the number of frames now raises :py:exc:`ValueError`, instead of
+``IndexError``. The same applies to ``disposal`` lists when saving GIF and PNG
+images, and to ``blend`` lists when saving PNG images.

@@ -236,6 +236,18 @@ def test_seeking_back_to_loaded_frame(tmp_path: Path) -> None:
         assert im.info["duration"] == 100
 
 
+def test_duration_list_too_short(tmp_path: Path) -> None:
+    temp_file = tmp_path / "temp.webp"
+    frames = [Image.new("RGB", (1, 1), (r, 0, 0)) for r in (0, 5, 10)]
+
+    with pytest.raises(
+        ValueError, match="duration list must contain a value for each frame"
+    ):
+        frames[0].save(
+            temp_file, save_all=True, append_images=frames[1:], duration=[100]
+        )
+
+
 def test_seek_errors() -> None:
     with Image.open("Tests/images/iss634.webp") as im:
         with pytest.raises(EOFError):

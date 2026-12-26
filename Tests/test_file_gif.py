@@ -932,6 +932,25 @@ def test_multiple_duration(tmp_path: Path) -> None:
                 pass
 
 
+def test_frame_option_list_too_short(tmp_path: Path) -> None:
+    out = tmp_path / "temp.gif"
+    im_list = [
+        Image.new("L", (100, 100), "#000"),
+        Image.new("L", (100, 100), "#111"),
+        Image.new("L", (100, 100), "#222"),
+    ]
+
+    with pytest.raises(
+        ValueError, match="duration list must contain a value for each frame"
+    ):
+        im_list[0].save(out, save_all=True, append_images=im_list[1:], duration=[1000])
+
+    with pytest.raises(
+        ValueError, match="disposal list must contain a value for each frame"
+    ):
+        im_list[0].save(out, save_all=True, append_images=im_list[1:], disposal=[0])
+
+
 def test_roundtrip_info_duration(tmp_path: Path) -> None:
     duration_list = [100, 500, 500]
 
