@@ -388,3 +388,10 @@ When opening a QOI image with an sRGB colorspace, ``colorspace`` is now set to
 ``"sRGB"`` in :py:attr:`~PIL.Image.Image.info`. When saving a QOI image without
 specifying a colorspace, the colorspace of the original QOI image will now be
 preserved, instead of always being written as all channels being linear.
+
+TGA orientation
+^^^^^^^^^^^^^^^
+
+Saving a TGA image with ``orientation=0`` flipped the image vertically. It is
+now treated the same as a negative orientation, with the first pixel for the
+bottom left corner.

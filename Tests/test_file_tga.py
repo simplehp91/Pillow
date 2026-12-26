@@ -306,15 +306,20 @@ def test_save_id_section(tmp_path: Path) -> None:
         assert "id_section" not in test_im.info
 
 
-def test_save_orientation(tmp_path: Path) -> None:
+@pytest.mark.parametrize("orientation", (0, 1))
+@pytest.mark.parametrize("compression", (None, "tga_rle"))
+def test_save_orientation(
+    tmp_path: Path, orientation: int, compression: str | None
+) -> None:
     test_file = "Tests/images/rgb32rle.tga"
     out = tmp_path / "temp.tga"
     with Image.open(test_file) as im:
         assert im.info["orientation"] == -1
 
-        im.save(out, orientation=1)
-    with Image.open(out) as test_im:
-        assert test_im.info["orientation"] == 1
+        im.save(out, orientation=orientation, compression=compression)
+        with Image.open(out) as test_im:
+            assert test_im.info["orientation"] == (1 if orientation else -1)
+            assert_image_equal(test_im, im)
 
 
 def test_horizontal_orientations() -> None:

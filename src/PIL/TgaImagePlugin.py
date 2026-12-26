@@ -233,7 +233,10 @@ def _save(im: Image.Image, fp: IO[bytes], filename: str | bytes) -> None:
 
     orientation = im.encoderinfo.get("orientation", im.info.get("orientation", -1))
     if orientation > 0:
+        orientation = 1
         flags = flags | 0x20
+    else:
+        orientation = -1
 
     fp.write(
         o8(id_len)
